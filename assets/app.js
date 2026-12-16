@@ -39,6 +39,29 @@ if(!reduce&&'IntersectionObserver' in window){
     $$(sel[0]).forEach(function(el,i){el.classList.add('rv');if(sel[1])el.style.setProperty('--d',(i%5)*.12+'s');io.observe(el)})});
   $$('.concept .ph').forEach(function(el){el.classList.add('rv-img');io.observe(el)});
 }
+// ---- opening cover (once per visit, skippable) ----
+(function(){
+var hero=document.querySelector('.hero');if(!hero)return;
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(sessionStorage.getItem('tricca-intro'))return}catch(e){}
+if(rm)return;
+var st=document.createElement('style');
+st.textContent='.cover{position:fixed;inset:0;z-index:9999;background:#f5f0e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:transform 1s cubic-bezier(.77,0,.18,1),opacity .4s ease .7s;cursor:pointer}'+
+'.cover.go{transform:translateY(-100%);opacity:0;pointer-events:none}'+
+'.cover img{height:46px;width:auto;opacity:0;transform:translateY(10px);animation:cvIn 1s ease .25s forwards}'+
+'.cover .ln{width:0;height:1px;background:#b79a5b;animation:cvLn 1.1s ease .6s forwards}'+
+'.cover .cp{font:400 11px/1 "Cormorant Garamond",serif;letter-spacing:.42em;color:#00573f;opacity:0;animation:cvIn .9s ease 1s forwards}'+
+'@keyframes cvIn{to{opacity:1;transform:none}}@keyframes cvLn{to{width:120px}}'+
+'body.cv-lock{overflow:hidden}';
+document.head.appendChild(st);
+var lg=document.querySelector('.nav .logo img');
+var c=document.createElement('div');c.className='cover';c.setAttribute('aria-hidden','true');
+c.innerHTML=(lg?'<img src="'+lg.getAttribute('src')+'" alt="">':'<span class="cp" style="opacity:1">tricca</span>')+'<span class="ln"></span><span class="cp">HAIR SALON</span>';
+document.body.appendChild(c);document.body.classList.add('cv-lock');
+var done=false;function out(){if(done)return;done=true;try{sessionStorage.setItem('tricca-intro','1')}catch(e){}
+c.classList.add('go');document.body.classList.remove('cv-lock');setTimeout(function(){c.remove()},1500)}
+c.addEventListener('click',out);document.addEventListener('keydown',out,{once:true});setTimeout(out,2400);
+})();
 // ---- shared card viewer ----
 var modal=$('#modal');if(!modal)return;
 var panel=$('.m-panel',modal),mediaBox=$('.m-media',modal),body=$('.m-body',modal),closeBtn=$('.m-close',modal),prev=$('.m-prev',modal),next=$('.m-next',modal),count=$('.m-count',modal);
