@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap");
+.salons .card .ph img,.salons .card img{filter:none!important}@media(max-width:860px){.marquee .card{width:212px;height:176px;padding:14px 15px 12px;gap:5px}.reviews .card:before{font-size:46px;height:20px}.reviews .card .stars{font-size:9px;letter-spacing:3px}.reviews .clamp{-webkit-line-clamp:4;font-size:11.5px;line-height:1.65}.marquee .track{gap:12px}footer .cols{grid-template-columns:1fr 1fr;gap:20px 14px;font-size:11px;line-height:1.6;margin-bottom:26px}footer h4{letter-spacing:.22em;margin-bottom:6px}footer{padding-top:60px}}
 /* tricca luxe layer: Parisian editorial x New York minimal */
 .cover img{rotate:-90deg;width:36px!important;height:138px!important;margin:-51px 51px}@media(min-width:861px){.cover img{width:48px!important;height:184px!important;margin:-68px 68px}}
 :root{--ivory:#f2ede4;--paper:#faf7f1;--ink:#12110f;--green:#12110f;--green-d:#0e0d0b;--gold:#b09a64;--line:rgba(18,17,15,.16);--r:0px;--jost:"Jost","Noto Sans JP",sans-serif}
