@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://silverfoxproductionatl-rgb.github.io/tricca/sitemap.xml
