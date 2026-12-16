@@ -1,4 +1,5 @@
-(function(){
+(function(){try{var cs=document.currentScript;document.write('<link rel="stylesheet" href="'+cs.src.replace(/app\.js.*$/,'luxe.css?v=1')+'">')}catch(e){}
+
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 // mobile menu
