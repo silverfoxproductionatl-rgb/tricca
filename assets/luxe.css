@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap");
 /* tricca luxe layer: Parisian editorial x New York minimal */
+.cover img{rotate:-90deg;width:36px!important;height:138px!important;margin:-51px 51px}@media(min-width:861px){.cover img{width:48px!important;height:184px!important;margin:-68px 68px}}
 :root{--ivory:#f2ede4;--paper:#faf7f1;--ink:#12110f;--green:#12110f;--green-d:#0e0d0b;--gold:#b09a64;--line:rgba(18,17,15,.16);--r:0px;--jost:"Jost","Noto Sans JP",sans-serif}
 ::selection{background:#12110f;color:#f2ede4}
 body{font-weight:300;letter-spacing:.02em;background:var(--ivory)}
