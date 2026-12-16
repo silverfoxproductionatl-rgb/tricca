@@ -39,6 +39,75 @@ if(!reduce&&'IntersectionObserver' in window){
     $$(sel[0]).forEach(function(el,i){el.classList.add('rv');if(sel[1])el.style.setProperty('--d',(i%5)*.12+'s');io.observe(el)})});
   $$('.concept .ph').forEach(function(el){el.classList.add('rv-img');io.observe(el)});
 }
+// ---- v3 cinematic effects ----
+(function(){
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(rm)return;
+var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var st=document.createElement('style');
+st.textContent=
+'.fx-prog{position:fixed;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#b79a5b,#00573f);transform:scaleX(0);transform-origin:0 50%;z-index:9990;pointer-events:none}'+
+'.fx-band{overflow:hidden;background:#f5f0e6;border-top:1px solid rgba(0,87,63,.18);border-bottom:1px solid rgba(0,87,63,.18);padding:26px 0 20px;white-space:nowrap;position:relative;z-index:1}'+
+'.fx-tr{display:inline-flex;align-items:center;gap:.5em;will-change:transform;font:italic 500 clamp(60px,11vw,160px)/1 "Cormorant Garamond",serif;letter-spacing:.02em}'+
+'.fx-tr span{color:transparent;-webkit-text-stroke:1px #00573f}.fx-tr span:nth-of-type(3n){color:#00573f;-webkit-text-stroke:0}'+
+'.fx-tr i{font-style:normal;color:#b79a5b;font-size:.34em;margin:0 .6em}'+
+'.fx-h .c{display:inline-block;transform:translateY(70%) rotate(5deg);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s ease;transition-delay:calc(var(--i)*38ms)}'+
+'.fx-h.in .c{transform:none;opacity:1}'+
+'.fx-gl{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.3),transparent 60%);z-index:3}'+
+'.salons .card:hover .fx-gl{opacity:1}'+
+'.salons .card.fx-t{transition:transform .25s ease-out,box-shadow .4s ease;will-change:transform}'+
+'.fx-cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid #fff;border-radius:50%;pointer-events:none;z-index:9998;mix-blend-mode:difference;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1),background .3s;display:flex;align-items:center;justify-content:center;opacity:0}'+
+'.fx-cur.on{opacity:1}.fx-cur.hov{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(255,255,255,.9)}'+
+'.fx-cur.view{width:92px;height:92px;margin:-46px 0 0 -46px;background:#fff}'+
+'.fx-cur.view:after{content:"VIEW";font:500 10px/1 "Cormorant Garamond",serif;letter-spacing:.3em;color:#000;padding-left:.3em}'+
+'.btn{transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}';
+document.head.appendChild(st);
+// scroll progress
+var pb=document.createElement('div');pb.className='fx-prog';document.body.appendChild(pb);
+function prog(){var h=document.documentElement.scrollHeight-innerHeight;pb.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')'}
+addEventListener('scroll',prog,{passive:true});prog();
+// giant marquee band after hero
+var hero=document.querySelector('.hero');
+if(hero){var words=['SHIBUYA','DAIKANYAMA','GINZA','HAYAMA','AVEDA'],seg='';
+words.forEach(function(w){seg+='<span>'+w+'</span><i>✦</i>'});
+var band=document.createElement('div');band.className='fx-band';band.setAttribute('aria-hidden','true');
+band.innerHTML='<div class="fx-tr">'+seg+seg+seg+seg+'</div>';hero.parentNode.insertBefore(band,hero.nextSibling);
+var tr=band.firstChild,x=0,last=scrollY,vel=0;
+(function loop(){var d=scrollY-last;last=scrollY;vel+=(d-vel)*.1;x-=(.6+Math.abs(vel)*.5);var w=tr.scrollWidth/4;if(w>0&&x<-w)x+=w;tr.style.transform='translate3d('+x+'px,0,0)';requestAnimationFrame(loop)})();}
+// heading char reveal
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.4});
+$$('main h2').forEach(function(h){if(h.closest('.modal,.detail,.salons .card'))return;
+var label=h.textContent,i=0;h.setAttribute('aria-label',label);
+(function walk(n){Array.prototype.slice.call(n.childNodes).forEach(function(c){
+if(c.nodeType===3){var f=document.createDocumentFragment();
+var parts=/^[\x00-\x7f\s]*$/.test(c.nodeValue)?c.nodeValue.split(/(\s+)/):Array.from(c.nodeValue);
+parts.forEach(function(t){if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}
+var sp=document.createElement('span');sp.className='c';sp.setAttribute('aria-hidden','true');sp.style.setProperty('--i',i++);sp.textContent=t;f.appendChild(sp)});
+c.parentNode.replaceChild(f,c)}else if(c.nodeType===1&&!c.classList.contains('c'))walk(c)})})(h);
+h.classList.add('fx-h');io.observe(h)});
+if(!fine)return;
+// 3D tilt + glare on salon cards
+$$('.salons .card').forEach(function(c){var g=document.createElement('div');g.className='fx-gl';c.appendChild(g);c.classList.add('fx-t');
+c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+c.style.transform='perspective(900px) rotateY('+((px-.5)*10)+'deg) rotateX('+((.5-py)*10)+'deg) translateY(-6px)';
+c.style.setProperty('--mx',px*100+'%');c.style.setProperty('--my',py*100+'%')});
+c.addEventListener('mouseleave',function(){c.style.transform=''})});
+// magnetic buttons
+$$('.btn').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();
+b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.22)+'px,'+((e.clientY-r.top-r.height/2)*.32)+'px)'});
+b.addEventListener('mouseleave',function(){b.style.transform=''})});
+// cursor follower
+var cur=document.createElement('div');cur.className='fx-cur';cur.setAttribute('aria-hidden','true');document.body.appendChild(cur);
+var tx=0,ty=0,cx=0,cy=0;
+addEventListener('mousemove',function(e){tx=e.clientX;ty=e.clientY;cur.classList.add('on')},{passive:true});
+document.addEventListener('mouseleave',function(){cur.classList.remove('on')});
+document.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('.card,a,button,.btn,[role=button]');
+var inModal=e.target.closest&&e.target.closest('.modal');
+cur.classList.toggle('view',!!(t&&t.classList.contains('card')&&!inModal));
+cur.classList.toggle('hov',!!t&&!cur.classList.contains('view'))});
+(function loop(){cx+=(tx-cx)*.16;cy+=(ty-cy)*.16;cur.style.transform='translate3d('+cx+'px,'+cy+'px,0)';requestAnimationFrame(loop)})();
+})();
 // ---- opening cover (once per visit, skippable) ----
 (function(){
 var hero=document.querySelector('.hero');if(!hero)return;
@@ -50,17 +119,19 @@ st.textContent='.cover{position:fixed;inset:0;z-index:9999;background:#f5f0e6;di
 '.cover.go{transform:translateY(-100%);opacity:0;pointer-events:none}'+
 '.cover img{height:46px;width:auto;opacity:0;transform:translateY(10px);animation:cvIn 1s ease .25s forwards}'+
 '.cover .ln{width:0;height:1px;background:#b79a5b;animation:cvLn 1.1s ease .6s forwards}'+
+'.cover .cn{position:absolute;right:6vw;bottom:5vh;font:italic 500 15px/1 "Cormorant Garamond",serif;letter-spacing:.2em;color:#00573f;opacity:0;animation:cvIn .6s ease .5s forwards}'+
 '.cover .cp{font:400 11px/1 "Cormorant Garamond",serif;letter-spacing:.42em;color:#00573f;opacity:0;animation:cvIn .9s ease 1s forwards}'+
 '@keyframes cvIn{to{opacity:1;transform:none}}@keyframes cvLn{to{width:120px}}'+
 'body.cv-lock{overflow:hidden}';
 document.head.appendChild(st);
 var lg=document.querySelector('.nav .logo img');
 var c=document.createElement('div');c.className='cover';c.setAttribute('aria-hidden','true');
-c.innerHTML=(lg?'<img src="'+lg.getAttribute('src')+'" alt="">':'<span class="cp" style="opacity:1">tricca</span>')+'<span class="ln"></span><span class="cp">HAIR SALON</span>';
+c.innerHTML=(lg?'<img src="'+lg.getAttribute('src')+'" alt="">':'<span class="cp" style="opacity:1">tricca</span>')+'<span class="ln"></span><span class="cp">TOKYO HAIR SALON</span><span class="cn">000</span>';
 document.body.appendChild(c);document.body.classList.add('cv-lock');
 var done=false;function out(){if(done)return;done=true;try{sessionStorage.setItem('tricca-intro','1')}catch(e){}
 c.classList.add('go');document.body.classList.remove('cv-lock');setTimeout(function(){c.remove()},1500)}
-c.addEventListener('click',out);document.addEventListener('keydown',out,{once:true});setTimeout(out,2400);
+var cn=c.querySelector('.cn'),t0=performance.now();(function tick(t){if(done)return;var p=Math.min(1,(t-t0)/2200);cn.textContent=('00'+Math.round(p*100)).slice(-3);if(p<1)requestAnimationFrame(tick)})(t0);
+c.addEventListener('click',out);document.addEventListener('keydown',out,{once:true});setTimeout(out,2500);
 })();
 // ---- shared card viewer ----
 var modal=$('#modal');if(!modal)return;
