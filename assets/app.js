@@ -7,6 +7,38 @@ if(burger){burger.addEventListener('click',function(){var o=menu.classList.toggl
 $$('#menu a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open');burger.setAttribute('aria-expanded',false)})})}
 // hide broken photos so the placeholder shows
 $$('.ph img').forEach(function(i){i.addEventListener('error',function(){i.remove()});if(i.complete&&i.naturalWidth===0)i.remove()});
+
+// ---- v2 effects ----
+var root=document.documentElement,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var navEl=$('.nav'),ticking=false;
+function onScroll(){root.style.setProperty('--sy',Math.min(window.scrollY,1400));if(navEl)navEl.classList.toggle('scrolled',window.scrollY>24);ticking=false}
+window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+// salon cards: split "tricca" from the name
+$$('.salons .card .body h3').forEach(function(h){var t=h.textContent.trim(),m=t.match(/^(tricca)\s+(.+)$/i);if(m)h.innerHTML='<small>'+m[1]+'</small>'+m[2]});
+// review marquee: left to right, clones open the original card
+var origs=[],rg=$('.grid.reviews');
+if(rg&&!reduce){
+  origs=$$('.card',rg);var track=document.createElement('div');track.className='track';
+  origs.forEach(function(c){track.appendChild(c)});
+  for(var k=0;k<2;k++)origs.forEach(function(c,i){var cl=c.cloneNode(true);cl.removeAttribute('data-group');cl.setAttribute('data-clone',i);cl.setAttribute('aria-hidden','true');cl.setAttribute('tabindex','-1');track.appendChild(cl)});
+  rg.appendChild(track);rg.classList.add('marquee');
+  var hold;rg.addEventListener('touchstart',function(){rg.classList.add('hold');clearTimeout(hold)},{passive:true});
+  rg.addEventListener('touchend',function(){hold=setTimeout(function(){rg.classList.remove('hold')},2500)},{passive:true});
+}
+// style photo strip under the concept section
+var concept=$('#concept'),sc=document.currentScript||$$('script[src*="app.js"]').pop();
+if(concept&&sc){var base=sc.src.replace(/app\.js.*$/,'')+'img/';
+  var strip=document.createElement('section');strip.className='strip';strip.setAttribute('aria-hidden','true');
+  var tr=document.createElement('div');tr.className='track';
+  for(var r=0;r<2;r++)for(var n=1;n<=5;n++){var im=new Image();im.src=base+'style-'+n+'.jpg';im.alt='';im.loading='lazy';im.draggable=false;im.addEventListener('error',function(){this.remove()});tr.appendChild(im)}
+  strip.appendChild(tr);concept.parentNode.insertBefore(strip,concept.nextSibling)}
+// reveal on scroll
+if(!reduce&&'IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  [['.eyebrow'],['h2'],['.concept>div:not(.ph) p'],['.page-head > *'],['.salons .card',1],['.small .card',1],['.cmp',1],['.steps > *',1],['.table']].forEach(function(sel){
+    $$(sel[0]).forEach(function(el,i){el.classList.add('rv');if(sel[1])el.style.setProperty('--d',(i%5)*.12+'s');io.observe(el)})});
+  $$('.concept .ph').forEach(function(el){el.classList.add('rv-img');io.observe(el)});
+}
 // ---- shared card viewer ----
 var modal=$('#modal');if(!modal)return;
 var panel=$('.m-panel',modal),mediaBox=$('.m-media',modal),body=$('.m-body',modal),closeBtn=$('.m-close',modal),prev=$('.m-prev',modal),next=$('.m-next',modal),count=$('.m-count',modal);
@@ -45,9 +77,10 @@ function close(){
   modal.setAttribute('aria-hidden','true');
   var c=group[idx]||opener;if(c)c.focus({preventScroll:true});
 }
-$$('.card').forEach(function(c){c.setAttribute('role','button');c.setAttribute('tabindex','0');
-  c.addEventListener('click',function(){open(c)});
-  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(c)}})});
+$$('.card').forEach(function(c){var tgt=function(){return c.dataset.clone!=null?origs[+c.dataset.clone]:c};
+  if(c.dataset.clone==null){c.setAttribute('role','button');c.setAttribute('tabindex','0')}
+  c.addEventListener('click',function(){open(tgt())});
+  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(tgt())}})});
 closeBtn.addEventListener('click',close);
 prev.addEventListener('click',function(){openAt(idx-1,-1)});next.addEventListener('click',function(){openAt(idx+1,1)});
 modal.addEventListener('click',function(e){if(e.target===modal)close()});
